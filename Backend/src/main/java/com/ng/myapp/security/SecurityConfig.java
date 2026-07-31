@@ -38,11 +38,13 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**", "/api/users/register", "/api/admin/register").permitAll()
-                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courses/**", "/api/notices/**").permitAll()
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/courses/**", "/api/notices/**")
+                        .permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/users/**", "/api/courses/**", "/api/notices/**", "/api/fees/**", "/api/academics/**").hasAnyRole("USER", "ADMIN")
-                        .anyRequest().authenticated()
-                )
+                        .requestMatchers("/api/users/**", "/api/courses/**", "/api/notices/**", "/api/fees/**",
+                                "/api/academics/**")
+                        .hasAnyRole("USER", "ADMIN")
+                        .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
