@@ -2,15 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { 
-  FaGraduationCap, 
-  FaBookOpen, 
-  FaBullhorn, 
-  FaUsers, 
-  FaShieldAlt, 
-  FaCheckCircle, 
-  FaArrowRight, 
-  FaAward, 
+import {
+  FaGraduationCap,
+  FaBookOpen,
+  FaBullhorn,
+  FaUsers,
+  FaShieldAlt,
+  FaCheckCircle,
+  FaArrowRight,
+  FaAward,
   FaLaptopCode,
   FaUniversity
 } from 'react-icons/fa';
@@ -43,16 +43,16 @@ const LandingPage = () => {
     <div className="animate-fade-in pb-5">
       {/* Hero Section */}
       <div className="glass-card p-4 p-md-5 mb-5 text-center text-md-start position-relative overflow-hidden">
-        <div 
-          className="position-absolute" 
-          style={{ 
-            top: '-100px', 
-            right: '-100px', 
-            width: '350px', 
-            height: '350px', 
+        <div
+          className="position-absolute"
+          style={{
+            top: '-100px',
+            right: '-100px',
+            width: '350px',
+            height: '350px',
             background: 'radial-gradient(circle, rgba(99,102,241,0.25) 0%, rgba(0,0,0,0) 70%)',
             pointerEvents: 'none'
-          }} 
+          }}
         />
         <div className="row align-items-center position-relative" style={{ zIndex: 1 }}>
           <div className="col-lg-7">
