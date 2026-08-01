@@ -38,7 +38,7 @@ public class UserServiceImp implements UserService {
         User existingUser = getProfile(email);
         existingUser.setName(user.getName());
         existingUser.setProfileImage(user.getProfileImage());
-        existingUser.setStatus(user.getStatus());
+        // Status cannot be changed by user; only admin can change user status
         if (user.getPassword() != null && !user.getPassword().isBlank()) {
             existingUser.setPassword(passwordEncoder.encode(user.getPassword()));
         }

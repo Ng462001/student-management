@@ -28,6 +28,15 @@ public class NoticeController {
         return ResponseEntity.status(HttpStatus.CREATED).body(noticeService.createNotice(notice));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<Notice> updateNotice(@PathVariable Long id, @RequestBody Notice notice) {
+        try {
+            return ResponseEntity.ok(noticeService.updateNotice(id, notice));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     @PutMapping("/{id}/pin")
     public ResponseEntity<Notice> togglePin(@PathVariable Long id) {
         try {

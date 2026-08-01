@@ -10,4 +10,6 @@ public interface AcademicService {
     Map<String, Object> getAcademicSummary(String userEmail);
     List<Attendance> getAllAttendance();
     Attendance recordAttendance(Attendance attendance);
+    Attendance updateAttendance(Long id, Attendance attendance);
+    void deleteAttendance(Long id);
 }

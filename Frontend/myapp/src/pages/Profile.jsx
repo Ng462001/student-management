@@ -36,7 +36,6 @@ const Profile = () => {
       const updatePayload = {
         name,
         profileImage: profileImage.trim() || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(name)}`,
-        status,
       };
 
       if (password.trim()) {
@@ -221,17 +220,19 @@ const Profile = () => {
 
                   <div className="col-md-6 mb-3">
                     <label className="form-label text-light fw-medium mb-2 d-flex align-items-center gap-2">
-                      Status
+                      Account Status
                     </label>
-                    <select
-                      className="form-select"
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value)}
-                      disabled={submitting}
-                    >
-                      <option value="ACTIVE">ACTIVE</option>
-                      <option value="INACTIVE">INACTIVE</option>
-                    </select>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={user.status || 'ACTIVE'}
+                      disabled
+                      style={{ opacity: 0.7, cursor: 'not-allowed' }}
+                    />
+                    {
+                      user.role == "USER" &&
+                      <div className="text-muted mt-1" style={{ fontSize: '0.75rem' }}>Only Admin can change account status</div>
+                    }
                   </div>
                 </div>
 

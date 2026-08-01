@@ -4,7 +4,7 @@ import api from '../services/api';
 import {
   FaUsers, FaUserShield, FaUserCheck, FaSearch, FaFilter,
   FaTrash, FaEdit, FaPlus, FaTimes, FaUserAlt, FaCheck, FaExclamationTriangle,
-  FaBookOpen, FaBullhorn, FaFileInvoiceDollar, FaCalendarCheck
+  FaBookOpen, FaBullhorn, FaFileInvoiceDollar, FaCalendarCheck, FaEye, FaEyeSlash
 } from 'react-icons/fa';
 import { SkeletonTable, SkeletonCard, ButtonSpinner, LoadingOverlay } from '../components/LoadingSpinner';
 
@@ -25,14 +25,22 @@ const AdminDashboard = () => {
   const [roleFilter, setRoleFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
 
+  // Password visibility state
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
+  const [showEditPassword, setShowEditPassword] = useState(false);
+
   // Modals
   const [showAddModal, setShowAddModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showAddCourseModal, setShowAddCourseModal] = useState(false);
+  const [showEditCourseModal, setShowEditCourseModal] = useState(false);
   const [showAddNoticeModal, setShowAddNoticeModal] = useState(false);
+  const [showEditNoticeModal, setShowEditNoticeModal] = useState(false);
   const [showAddInvoiceModal, setShowAddInvoiceModal] = useState(false);
+  const [showEditInvoiceModal, setShowEditInvoiceModal] = useState(false);
   const [showAddAttendanceModal, setShowAddAttendanceModal] = useState(false);
+  const [showEditAttendanceModal, setShowEditAttendanceModal] = useState(false);
 
   // User Forms
   const [createForm, setCreateForm] = useState({
@@ -43,9 +51,14 @@ const AdminDashboard = () => {
     name: '', email: '', role: 'USER', profileImage: '', status: 'ACTIVE', password: ''
   });
   const [deleteUserId, setDeleteUserId] = useState(null);
+  const [deleteItemInfo, setDeleteItemInfo] = useState(null); // { type: 'user'|'course'|'notice'|'invoice'|'attendance', id, title }
 
   // Course Form
   const [courseForm, setCourseForm] = useState({
+    courseCode: '', title: '', description: '', department: 'Computer Science', credits: 4, instructorName: '', capacity: 60, schedule: '', room: ''
+  });
+  const [editCourse, setEditCourse] = useState(null);
+  const [editCourseForm, setEditCourseForm] = useState({
     courseCode: '', title: '', description: '', department: 'Computer Science', credits: 4, instructorName: '', capacity: 60, schedule: '', room: ''
   });
 
@@ -53,10 +66,24 @@ const AdminDashboard = () => {
   const [noticeForm, setNoticeForm] = useState({
     title: '', content: '', category: 'GENERAL', targetAudience: 'ALL', pinned: false, authorName: 'Admin Desk'
   });
+  const [editNotice, setEditNotice] = useState(null);
+  const [editNoticeForm, setEditNoticeForm] = useState({
+    title: '', content: '', category: 'GENERAL', targetAudience: 'ALL', pinned: false, authorName: 'Admin Desk'
+  });
 
   // Fee Invoice Form
   const [invoiceForm, setInvoiceForm] = useState({
     studentId: '', studentEmail: '', studentName: '', titlePreset: 'Semester Tuition Fee 2026', customTitle: '', category: 'Tuition', amount: 500.00, dueDate: '', courseId: ''
+  });
+  const [editInvoice, setEditInvoice] = useState(null);
+  const [editInvoiceForm, setEditInvoiceForm] = useState({
+    title: '', category: 'Tuition', amount: 500.00, dueDate: '', status: 'PENDING'
+  });
+
+  // Attendance Form & Edit Attendance
+  const [editAttendance, setEditAttendance] = useState(null);
+  const [editAttendanceForm, setEditAttendanceForm] = useState({
+    status: 'PRESENT', date: ''
   });
 
   // Attendance Form & Selected Student's Enrolled Courses
@@ -163,14 +190,100 @@ const AdminDashboard = () => {
   };
 
   const handleDeleteConfirm = async () => {
+    if (!deleteItemInfo && !deleteUserId) return;
     setError(''); setSuccess(''); setModalSubmitting(true);
     try {
-      await api.delete(`/api/admin/users/${deleteUserId}`);
-      setSuccess('User deleted successfully.');
+      const type = deleteItemInfo ? deleteItemInfo.type : 'user';
+      const id = deleteItemInfo ? deleteItemInfo.id : deleteUserId;
+
+      if (type === 'user') {
+        await api.delete(`/api/admin/users/${id}`);
+        setSuccess('User account deleted successfully.');
+      } else if (type === 'course') {
+        await api.delete(`/api/courses/${id}`);
+        setSuccess('Course deleted successfully.');
+      } else if (type === 'notice') {
+        await api.delete(`/api/notices/${id}`);
+        setSuccess('Announcement deleted successfully.');
+      } else if (type === 'invoice') {
+        await api.delete(`/api/fees/admin/${id}`);
+        setSuccess('Fee invoice deleted successfully.');
+      } else if (type === 'attendance') {
+        await api.delete(`/api/academics/attendance/${id}`);
+        setSuccess('Attendance record deleted successfully.');
+      }
+
       setShowDeleteModal(false);
+      setDeleteItemInfo(null);
+      setDeleteUserId(null);
       await loadData();
     } catch (err) {
-      setError('Failed to delete user.');
+      console.error(err);
+      setError(`Failed to delete ${deleteItemInfo?.type || 'item'}.`);
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  const handleEditCourseSubmit = async (e) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setError(''); setSuccess('');
+    try {
+      await api.put(`/api/courses/${editCourse.id}`, editCourseForm);
+      setSuccess(`Course ${editCourseForm.title} updated successfully!`);
+      setShowEditCourseModal(false);
+      await loadData();
+    } catch (err) {
+      setError('Failed to update course.');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  const handleEditNoticeSubmit = async (e) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setError(''); setSuccess('');
+    try {
+      await api.put(`/api/notices/${editNotice.id}`, editNoticeForm);
+      setSuccess(`Announcement "${editNoticeForm.title}" updated successfully!`);
+      setShowEditNoticeModal(false);
+      await loadData();
+    } catch (err) {
+      setError('Failed to update announcement.');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  const handleEditInvoiceSubmit = async (e) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setError(''); setSuccess('');
+    try {
+      await api.put(`/api/fees/admin/${editInvoice.id}`, editInvoiceForm);
+      setSuccess(`Fee Invoice #${editInvoice.id} updated successfully!`);
+      setShowEditInvoiceModal(false);
+      await loadData();
+    } catch (err) {
+      setError('Failed to update fee invoice.');
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
+  const handleEditAttendanceSubmit = async (e) => {
+    e.preventDefault();
+    setModalSubmitting(true);
+    setError(''); setSuccess('');
+    try {
+      await api.put(`/api/academics/attendance/${editAttendance.id}`, editAttendanceForm);
+      setSuccess(`Attendance log #${editAttendance.id} updated successfully!`);
+      setShowEditAttendanceModal(false);
+      await loadData();
+    } catch (err) {
+      setError('Failed to update attendance log.');
     } finally {
       setModalSubmitting(false);
     }
@@ -330,9 +443,6 @@ const AdminDashboard = () => {
           <h2 className="fw-bold mb-1 text-white">Enterprise Administration Center</h2>
           <p className="text-muted mb-0">Control student accounts, manage curricula, publish bulletins, issue fee invoices & record attendance</p>
         </div>
-        <Link to="/profile" className="btn btn-outline-light d-inline-flex align-items-center gap-2">
-          <FaUserAlt /> My Admin Profile
-        </Link>
       </div>
 
       {/* Admin Tab Navigation */}
@@ -455,7 +565,7 @@ const AdminDashboard = () => {
                             ) : (
                               <>
                                 <button onClick={() => handleEditClick(u)} className="btn btn-sm btn-outline-light me-2"><FaEdit /> Edit</button>
-                                <button onClick={() => { setDeleteUserId(u.id); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger"><FaTrash /> Delete</button>
+                                <button onClick={() => { setDeleteItemInfo({ type: 'user', id: u.id, title: u.name }); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger"><FaTrash /> Delete</button>
                               </>
                             )}
                           </td>
@@ -495,9 +605,12 @@ const AdminDashboard = () => {
                       <h5 className="fw-bold text-white mb-2">{c.title}</h5>
                       <p className="text-muted small mb-3">{c.description}</p>
                     </div>
-                    <div className="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                      <small className="text-muted">Instructor: <strong className="text-white">{c.instructorName}</strong></small>
-                      <small className="text-muted">Capacity: <strong className="text-white">{c.enrolledCount || 0} / {c.capacity}</strong></small>
+                    <div className="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                      <small className="text-muted">Instructor: <strong className="text-white">{c.instructorName}</strong> | Cap: <strong className="text-white">{c.enrolledCount || 0}/{c.capacity}</strong></small>
+                      <div className="d-flex gap-2">
+                        <button onClick={() => { setEditCourse(c); setEditCourseForm({ courseCode: c.courseCode || '', title: c.title || '', description: c.description || '', department: c.department || 'Computer Science', credits: c.credits || 4, instructorName: c.instructorName || '', capacity: c.capacity || 60, schedule: c.schedule || '', room: c.room || '' }); setShowEditCourseModal(true); }} className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1"><FaEdit /> Edit</button>
+                        <button onClick={() => { setDeleteItemInfo({ type: 'course', id: c.id, title: c.title }); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"><FaTrash /> Delete</button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -523,13 +636,22 @@ const AdminDashboard = () => {
             <div className="row g-4">
               {notices.map((n) => (
                 <div key={n.id} className="col-md-6">
-                  <div className="glass-card p-4 h-100">
-                    <div className="d-flex justify-content-between align-items-center mb-2">
-                      <span className="badge bg-warning text-dark">{n.category}</span>
-                      {n.pinned && <span className="badge bg-danger">Pinned</span>}
+                  <div className="glass-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                      <div className="d-flex justify-content-between align-items-center mb-2">
+                        <span className="badge bg-warning text-dark">{n.category}</span>
+                        {n.pinned && <span className="badge bg-danger">Pinned</span>}
+                      </div>
+                      <h5 className="fw-bold text-white mb-2">{n.title}</h5>
+                      <p className="text-muted small mb-0">{n.content}</p>
                     </div>
-                    <h5 className="fw-bold text-white mb-2">{n.title}</h5>
-                    <p className="text-muted small mb-0">{n.content}</p>
+                    <div className="pt-3 mt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                      <small className="text-muted">Target: <strong className="text-white">{n.targetAudience}</strong></small>
+                      <div className="d-flex gap-2">
+                        <button onClick={() => { setEditNotice(n); setEditNoticeForm({ title: n.title || '', content: n.content || '', category: n.category || 'GENERAL', targetAudience: n.targetAudience || 'ALL', pinned: n.pinned || false, authorName: n.authorName || 'Admin Desk' }); setShowEditNoticeModal(true); }} className="btn btn-sm btn-outline-light d-inline-flex align-items-center gap-1"><FaEdit /> Edit</button>
+                        <button onClick={() => { setDeleteItemInfo({ type: 'notice', id: n.id, title: n.title }); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"><FaTrash /> Delete</button>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
@@ -550,7 +672,7 @@ const AdminDashboard = () => {
 
           <div className="glass-card overflow-hidden">
             {loading ? (
-              <SkeletonTable rows={5} cols={6} />
+              <SkeletonTable rows={5} cols={7} />
             ) : (
               <div className="table-responsive">
                 <table className="table table-custom align-middle">
@@ -562,6 +684,7 @@ const AdminDashboard = () => {
                       <th>Amount</th>
                       <th>Status</th>
                       <th>Ref</th>
+                      <th className="text-end">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -580,6 +703,10 @@ const AdminDashboard = () => {
                           </span>
                         </td>
                         <td><small className="text-info">{inv.transactionRef || 'Pending'}</small></td>
+                        <td className="text-end">
+                          <button onClick={() => { setEditInvoice(inv); setEditInvoiceForm({ title: inv.title || '', category: inv.category || 'Tuition', amount: inv.amount || 0, dueDate: inv.dueDate || '', status: inv.status || 'PENDING' }); setShowEditInvoiceModal(true); }} className="btn btn-sm btn-outline-light me-2"><FaEdit /> Edit</button>
+                          <button onClick={() => { setDeleteItemInfo({ type: 'invoice', id: inv.id, title: inv.title }); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger"><FaTrash /> Delete</button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -602,7 +729,7 @@ const AdminDashboard = () => {
 
           <div className="glass-card overflow-hidden">
             {loading ? (
-              <SkeletonTable rows={5} cols={5} />
+              <SkeletonTable rows={5} cols={6} />
             ) : (
               <div className="table-responsive">
                 <table className="table table-custom align-middle">
@@ -613,6 +740,7 @@ const AdminDashboard = () => {
                       <th>Course Code</th>
                       <th>Session Date</th>
                       <th>Status</th>
+                      <th className="text-end">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -628,6 +756,10 @@ const AdminDashboard = () => {
                             <span className={`badge badge-custom ${att.status === 'PRESENT' ? 'badge-active' : 'badge-pending'}`}>
                               {att.status}
                             </span>
+                          </td>
+                          <td className="text-end">
+                            <button onClick={() => { setEditAttendance(att); setEditAttendanceForm({ status: att.status || 'PRESENT', date: att.date || '', courseCode: att.courseCode || '', courseTitle: att.courseTitle || '' }); setShowEditAttendanceModal(true); }} className="btn btn-sm btn-outline-light me-2"><FaEdit /> Edit</button>
+                            <button onClick={() => { setDeleteItemInfo({ type: 'attendance', id: att.id, title: `Attendance log for ${att.courseCode}` }); setShowDeleteModal(true); }} className="btn btn-sm btn-outline-danger"><FaTrash /> Delete</button>
                           </td>
                         </tr>
                       );
@@ -661,7 +793,25 @@ const AdminDashboard = () => {
                   </div>
                   <div className="mb-3">
                     <label className="form-label text-muted small">Password *</label>
-                    <input type="password" className="form-control" required value={createForm.password} onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })} placeholder="••••••••" />
+                    <div className="position-relative">
+                      <input
+                        type={showCreatePassword ? 'text' : 'password'}
+                        className="form-control pe-5"
+                        required
+                        value={createForm.password}
+                        onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
+                        placeholder="••••••••"
+                      />
+                      <button
+                        type="button"
+                        className="btn border-0 text-muted position-absolute end-0 top-50 translate-middle-y px-3 py-1"
+                        onClick={() => setShowCreatePassword(!showCreatePassword)}
+                        style={{ background: 'transparent' }}
+                        title={showCreatePassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showCreatePassword ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
                   </div>
                   <div className="row g-2 mb-3">
                     <div className="col-6">
@@ -720,7 +870,26 @@ const AdminDashboard = () => {
                   </div>
                   <div className="mb-3">
                     <label className="form-label text-muted small">New Password (leave empty to keep current)</label>
-                    <input type="password" className="form-control" value={editForm.password} onChange={(e) => setEditForm({ ...editForm, password: e.target.value })} disabled={modalSubmitting} placeholder="New password" />
+                    <div className="position-relative">
+                      <input
+                        type={showEditPassword ? 'text' : 'password'}
+                        className="form-control pe-5"
+                        value={editForm.password}
+                        onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                        disabled={modalSubmitting}
+                        placeholder="New password"
+                      />
+                      <button
+                        type="button"
+                        className="btn border-0 text-muted position-absolute end-0 top-50 translate-middle-y px-3 py-1"
+                        onClick={() => setShowEditPassword(!showEditPassword)}
+                        disabled={modalSubmitting}
+                        style={{ background: 'transparent' }}
+                        title={showEditPassword ? 'Hide password' : 'Show password'}
+                      >
+                        {showEditPassword ? <FaEyeSlash /> : <FaEye />}
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div className="modal-footer modal-footer-custom">
@@ -1018,18 +1187,233 @@ const AdminDashboard = () => {
         </div>
       )}
 
-      {/* MODAL 7: DELETE USER */}
+      {/* EDIT COURSE MODAL */}
+      {showEditCourseModal && editCourse && (
+        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)' }}>
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content modal-content-custom">
+              <div className="modal-header modal-header-custom">
+                <h5 className="modal-title fw-bold text-white">Edit Course: {editCourse.title}</h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowEditCourseModal(false)} disabled={modalSubmitting}></button>
+              </div>
+              <form onSubmit={handleEditCourseSubmit}>
+                <div className="modal-body p-4">
+                  <div className="row g-3">
+                    <div className="col-md-4">
+                      <label className="form-label text-muted small">Course Code *</label>
+                      <input type="text" className="form-control" required value={editCourseForm.courseCode} onChange={(e) => setEditCourseForm({ ...editCourseForm, courseCode: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-8">
+                      <label className="form-label text-muted small">Course Title *</label>
+                      <input type="text" className="form-control" required value={editCourseForm.title} onChange={(e) => setEditCourseForm({ ...editCourseForm, title: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small">Department</label>
+                      <input type="text" className="form-control" value={editCourseForm.department} onChange={(e) => setEditCourseForm({ ...editCourseForm, department: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label text-muted small">Credits</label>
+                      <input type="number" className="form-control" value={editCourseForm.credits} onChange={(e) => setEditCourseForm({ ...editCourseForm, credits: parseInt(e.target.value) })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-3">
+                      <label className="form-label text-muted small">Capacity</label>
+                      <input type="number" className="form-control" value={editCourseForm.capacity} onChange={(e) => setEditCourseForm({ ...editCourseForm, capacity: parseInt(e.target.value) })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small">Instructor Name</label>
+                      <input type="text" className="form-control" value={editCourseForm.instructorName} onChange={(e) => setEditCourseForm({ ...editCourseForm, instructorName: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-md-6">
+                      <label className="form-label text-muted small">Schedule</label>
+                      <input type="text" className="form-control" value={editCourseForm.schedule} onChange={(e) => setEditCourseForm({ ...editCourseForm, schedule: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-12">
+                      <label className="form-label text-muted small">Course Description</label>
+                      <textarea className="form-control" rows="3" value={editCourseForm.description} onChange={(e) => setEditCourseForm({ ...editCourseForm, description: e.target.value })} disabled={modalSubmitting}></textarea>
+                    </div>
+                  </div>
+                </div>
+                <div className="modal-footer modal-footer-custom">
+                  <button type="button" className="btn btn-outline-light" onClick={() => setShowEditCourseModal(false)} disabled={modalSubmitting}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={modalSubmitting}>
+                    {modalSubmitting ? <ButtonSpinner text="Saving..." /> : 'Save Course Changes'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT NOTICE MODAL */}
+      {showEditNoticeModal && editNotice && (
+        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)' }}>
+          <div className="modal-dialog modal-dialog-centered modal-lg">
+            <div className="modal-content modal-content-custom">
+              <div className="modal-header modal-header-custom">
+                <h5 className="modal-title fw-bold text-white">Edit Announcement: {editNotice.title}</h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowEditNoticeModal(false)} disabled={modalSubmitting}></button>
+              </div>
+              <form onSubmit={handleEditNoticeSubmit}>
+                <div className="modal-body p-4">
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Announcement Title *</label>
+                    <input type="text" className="form-control" required value={editNoticeForm.title} onChange={(e) => setEditNoticeForm({ ...editNoticeForm, title: e.target.value })} disabled={modalSubmitting} />
+                  </div>
+                  <div className="row g-2 mb-3">
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Category</label>
+                      <select className="form-select" value={editNoticeForm.category} onChange={(e) => setEditNoticeForm({ ...editNoticeForm, category: e.target.value })} disabled={modalSubmitting}>
+                        <option value="GENERAL">GENERAL</option>
+                        <option value="EXAM">EXAM</option>
+                        <option value="EVENT">EVENT</option>
+                        <option value="ACADEMIC">ACADEMIC</option>
+                      </select>
+                    </div>
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Target Audience</label>
+                      <select className="form-select" value={editNoticeForm.targetAudience} onChange={(e) => setEditNoticeForm({ ...editNoticeForm, targetAudience: e.target.value })} disabled={modalSubmitting}>
+                        <option value="ALL">ALL (Students & Faculty)</option>
+                        <option value="STUDENTS">STUDENTS ONLY</option>
+                        <option value="FACULTY">FACULTY ONLY</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Announcement Content *</label>
+                    <textarea className="form-control" rows="4" required value={editNoticeForm.content} onChange={(e) => setEditNoticeForm({ ...editNoticeForm, content: e.target.value })} disabled={modalSubmitting}></textarea>
+                  </div>
+                  <div className="form-check form-switch mb-3">
+                    <input className="form-check-input" type="checkbox" id="editPinnedNotice" checked={editNoticeForm.pinned} onChange={(e) => setEditNoticeForm({ ...editNoticeForm, pinned: e.target.checked })} disabled={modalSubmitting} />
+                    <label className="form-check-label text-white" htmlFor="editPinnedNotice">Pin to top of Bulletin Board</label>
+                  </div>
+                </div>
+                <div className="modal-footer modal-footer-custom">
+                  <button type="button" className="btn btn-outline-light" onClick={() => setShowEditNoticeModal(false)} disabled={modalSubmitting}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={modalSubmitting}>
+                    {modalSubmitting ? <ButtonSpinner text="Saving..." /> : 'Save Announcement'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT FEE INVOICE MODAL */}
+      {showEditInvoiceModal && editInvoice && (
+        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content modal-content-custom">
+              <div className="modal-header modal-header-custom">
+                <h5 className="modal-title fw-bold text-white">Edit Fee Invoice #{editInvoice.id}</h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowEditInvoiceModal(false)} disabled={modalSubmitting}></button>
+              </div>
+              <form onSubmit={handleEditInvoiceSubmit}>
+                <div className="modal-body p-4">
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Invoice Title *</label>
+                    <input type="text" className="form-control" required value={editInvoiceForm.title} onChange={(e) => setEditInvoiceForm({ ...editInvoiceForm, title: e.target.value })} disabled={modalSubmitting} />
+                  </div>
+                  <div className="row g-2 mb-3">
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Category</label>
+                      <select className="form-select" value={editInvoiceForm.category} onChange={(e) => setEditInvoiceForm({ ...editInvoiceForm, category: e.target.value })} disabled={modalSubmitting}>
+                        <option value="Tuition">Tuition</option>
+                        <option value="Lab">Lab</option>
+                        <option value="Library">Library</option>
+                        <option value="Exam">Exam</option>
+                        <option value="Course">Course Fee</option>
+                      </select>
+                    </div>
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Amount ($) *</label>
+                      <input type="number" step="0.01" className="form-control" required value={editInvoiceForm.amount} onChange={(e) => setEditInvoiceForm({ ...editInvoiceForm, amount: parseFloat(e.target.value) })} disabled={modalSubmitting} />
+                    </div>
+                  </div>
+                  <div className="row g-2 mb-3">
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Due Date</label>
+                      <input type="date" className="form-control" value={editInvoiceForm.dueDate} onChange={(e) => setEditInvoiceForm({ ...editInvoiceForm, dueDate: e.target.value })} disabled={modalSubmitting} />
+                    </div>
+                    <div className="col-6">
+                      <label className="form-label text-muted small">Invoice Status</label>
+                      <select className="form-select" value={editInvoiceForm.status} onChange={(e) => setEditInvoiceForm({ ...editInvoiceForm, status: e.target.value })} disabled={modalSubmitting}>
+                        <option value="PENDING">PENDING</option>
+                        <option value="PAID">PAID</option>
+                        <option value="OVERDUE">OVERDUE</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div className="modal-footer modal-footer-custom">
+                  <button type="button" className="btn btn-outline-light" onClick={() => setShowEditInvoiceModal(false)} disabled={modalSubmitting}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={modalSubmitting}>
+                    {modalSubmitting ? <ButtonSpinner text="Saving..." /> : 'Save Invoice Changes'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* EDIT ATTENDANCE MODAL */}
+      {showEditAttendanceModal && editAttendance && (
+        <div className="modal show d-block" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)' }}>
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content modal-content-custom">
+              <div className="modal-header modal-header-custom">
+                <h5 className="modal-title fw-bold text-white">Edit Attendance Record</h5>
+                <button type="button" className="btn-close btn-close-white" onClick={() => setShowEditAttendanceModal(false)} disabled={modalSubmitting}></button>
+              </div>
+              <form onSubmit={handleEditAttendanceSubmit}>
+                <div className="modal-body p-4">
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Course Code / Title</label>
+                    <input type="text" className="form-control" value={`${editAttendanceForm.courseCode} - ${editAttendanceForm.courseTitle}`} disabled style={{ opacity: 0.7 }} />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Attendance Status</label>
+                    <select className="form-select" value={editAttendanceForm.status} onChange={(e) => setEditAttendanceForm({ ...editAttendanceForm, status: e.target.value })} disabled={modalSubmitting}>
+                      <option value="PRESENT">PRESENT</option>
+                      <option value="ABSENT">ABSENT</option>
+                      <option value="LATE">LATE</option>
+                    </select>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label text-muted small">Session Date</label>
+                    <input type="date" className="form-control" value={editAttendanceForm.date} onChange={(e) => setEditAttendanceForm({ ...editAttendanceForm, date: e.target.value })} disabled={modalSubmitting} />
+                  </div>
+                </div>
+                <div className="modal-footer modal-footer-custom">
+                  <button type="button" className="btn btn-outline-light" onClick={() => setShowEditAttendanceModal(false)} disabled={modalSubmitting}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={modalSubmitting}>
+                    {modalSubmitting ? <ButtonSpinner text="Saving..." /> : 'Save Attendance Changes'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRMATION MODAL */}
       {showDeleteModal && (
         <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(5px)' }}>
           <div className="modal-dialog modal-sm modal-dialog-centered">
             <div className="modal-content modal-content-custom text-center p-4">
               <FaExclamationTriangle className="text-danger fs-1 mb-3" />
-              <h5 className="fw-bold text-white mb-2">Delete User</h5>
-              <p className="text-muted small mb-4">Are you sure you want to permanently delete this user account?</p>
+              <h5 className="fw-bold text-white mb-2">
+                Delete {deleteItemInfo ? deleteItemInfo.type.charAt(0).toUpperCase() + deleteItemInfo.type.slice(1) : 'Item'}
+              </h5>
+              <p className="text-muted small mb-4">
+                Are you sure you want to permanently delete {deleteItemInfo?.title ? `"${deleteItemInfo.title}"` : 'this record'}?
+              </p>
               <div className="d-flex gap-2 justify-content-center">
-                <button type="button" onClick={() => setShowDeleteModal(false)} className="btn btn-sm btn-outline-light" disabled={modalSubmitting}>Cancel</button>
+                <button type="button" onClick={() => { setShowDeleteModal(false); setDeleteItemInfo(null); }} className="btn btn-sm btn-outline-light" disabled={modalSubmitting}>Cancel</button>
                 <button type="button" onClick={handleDeleteConfirm} className="btn btn-sm btn-danger" disabled={modalSubmitting}>
-                  {modalSubmitting ? <ButtonSpinner text="Deleting..." /> : 'Delete Account'}
+                  {modalSubmitting ? <ButtonSpinner text="Deleting..." /> : 'Confirm Delete'}
                 </button>
               </div>
             </div>

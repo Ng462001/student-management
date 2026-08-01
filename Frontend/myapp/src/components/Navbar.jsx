@@ -71,18 +71,11 @@ const Navbar = () => {
           <ul className="navbar-nav mx-auto align-items-center gap-1 mt-3 mt-lg-0">
             {/* If user is ADMIN */}
             {isAdmin() ? (
-              <>
-                <li className="nav-item">
-                  <Link className={`nav-link px-3 py-2 rounded-3 d-flex align-items-center gap-2 ${isActive('/admin') ? 'active fw-bold text-white bg-white bg-opacity-10' : 'text-muted'}`} to="/admin">
-                    <FaShieldAlt className="text-indigo" style={{ color: '#818cf8' }} /> Admin Control Panel
-                  </Link>
-                </li>
-                <li className="nav-item">
-                  <Link className={`nav-link px-3 py-2 rounded-3 d-flex align-items-center gap-2 ${isActive('/profile') ? 'active fw-bold text-white bg-white bg-opacity-10' : 'text-muted'}`} to="/profile">
-                    <FaUser /> Admin Profile
-                  </Link>
-                </li>
-              </>
+              <li className="nav-item">
+                <Link className={`nav-link px-3 py-2 rounded-3 d-flex align-items-center gap-2 ${isActive('/admin') ? 'active fw-bold text-white bg-white bg-opacity-10' : 'text-muted'}`} to="/admin">
+                  <FaShieldAlt className="text-indigo" style={{ color: '#818cf8' }} /> Admin Control Panel
+                </Link>
+              </li>
             ) : (
               <>
                 <li className="nav-item">

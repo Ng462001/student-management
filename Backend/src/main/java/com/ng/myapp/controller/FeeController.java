@@ -84,4 +84,27 @@ public class FeeController {
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(feeInvoiceRepo.save(invoice));
     }
+
+    @PutMapping("/admin/{id}")
+    public ResponseEntity<FeeInvoice> updateInvoice(@PathVariable Long id, @RequestBody FeeInvoice invoiceDetails) {
+        Optional<FeeInvoice> opt = feeInvoiceRepo.findById(id);
+        if (opt.isEmpty()) return ResponseEntity.notFound().build();
+        FeeInvoice existing = opt.get();
+        if (invoiceDetails.getTitle() != null) existing.setTitle(invoiceDetails.getTitle());
+        if (invoiceDetails.getCategory() != null) existing.setCategory(invoiceDetails.getCategory());
+        if (invoiceDetails.getAmount() != null) existing.setAmount(invoiceDetails.getAmount());
+        if (invoiceDetails.getDueDate() != null) existing.setDueDate(invoiceDetails.getDueDate());
+        if (invoiceDetails.getStatus() != null) existing.setStatus(invoiceDetails.getStatus());
+        if (invoiceDetails.getStudentId() != null) existing.setStudentId(invoiceDetails.getStudentId());
+        if (invoiceDetails.getStudentName() != null) existing.setStudentName(invoiceDetails.getStudentName());
+        if (invoiceDetails.getStudentEmail() != null) existing.setStudentEmail(invoiceDetails.getStudentEmail());
+        return ResponseEntity.ok(feeInvoiceRepo.save(existing));
+    }
+
+    @DeleteMapping("/admin/{id}")
+    public ResponseEntity<Void> deleteInvoice(@PathVariable Long id) {
+        if (!feeInvoiceRepo.existsById(id)) return ResponseEntity.notFound().build();
+        feeInvoiceRepo.deleteById(id);
+        return ResponseEntity.ok().build();
+    }
 }

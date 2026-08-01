@@ -30,6 +30,21 @@ public class NoticeServiceImpl implements NoticeService {
     }
 
     @Override
+    public Notice updateNotice(Long id, Notice noticeDetails) {
+        Notice existing = noticeRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Notice not found with id: " + id));
+        existing.setTitle(noticeDetails.getTitle());
+        existing.setContent(noticeDetails.getContent());
+        existing.setCategory(noticeDetails.getCategory());
+        existing.setTargetAudience(noticeDetails.getTargetAudience());
+        existing.setPinned(noticeDetails.isPinned());
+        if (noticeDetails.getAuthorName() != null) {
+            existing.setAuthorName(noticeDetails.getAuthorName());
+        }
+        return noticeRepo.save(existing);
+    }
+
+    @Override
     public Notice togglePin(Long id) {
         Notice notice = noticeRepo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Notice not found with id: " + id));

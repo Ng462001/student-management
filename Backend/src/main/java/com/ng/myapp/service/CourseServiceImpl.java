@@ -87,6 +87,10 @@ public class CourseServiceImpl implements CourseService {
             throw new IllegalArgumentException("Administrators cannot enroll in courses. Admin accounts are for management only.");
         }
 
+        if ("INACTIVE".equalsIgnoreCase(user.getStatus())) {
+            throw new IllegalArgumentException("Inactive users cannot enroll in courses. Your account status is INACTIVE. Please contact an admin.");
+        }
+
         Course course = getCourseById(courseId);
 
         if (enrollmentRepo.existsByStudentIdAndCourseIdAndStatus(user.getId(), course.getId(), "ENROLLED")) {

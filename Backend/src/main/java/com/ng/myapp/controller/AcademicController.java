@@ -58,4 +58,23 @@ public class AcademicController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    @PutMapping("/attendance/{id}")
+    public ResponseEntity<?> updateAttendance(@PathVariable Long id, @RequestBody Attendance attendance) {
+        try {
+            return ResponseEntity.ok(academicService.updateAttendance(id, attendance));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @DeleteMapping("/attendance/{id}")
+    public ResponseEntity<?> deleteAttendance(@PathVariable Long id) {
+        try {
+            academicService.deleteAttendance(id);
+            return ResponseEntity.ok().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }

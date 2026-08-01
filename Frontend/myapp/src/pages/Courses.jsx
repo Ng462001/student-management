@@ -59,6 +59,10 @@ const Courses = () => {
       setActionMessage({ type: 'danger', text: 'Admin accounts cannot enroll in courses. Admin role is restricted to system management.' });
       return;
     }
+    if (user.status && user.status.toUpperCase() === 'INACTIVE') {
+      setActionMessage({ type: 'danger', text: 'Your account is currently INACTIVE. Inactive users cannot enroll in courses. Please contact an administrator.' });
+      return;
+    }
 
     setActionLoading(prev => ({ ...prev, [courseId]: true }));
     try {
@@ -137,6 +141,13 @@ const Courses = () => {
         <div className="alert alert-info border-0 text-white bg-primary bg-opacity-10 mb-4 d-flex align-items-center gap-2">
           <FaShieldAlt className="text-indigo fs-5" style={{ color: '#818cf8' }} />
           <span>You are logged in as <strong>ADMIN</strong>. Admin accounts can manage and create courses in the Admin Panel but cannot enroll in courses.</span>
+        </div>
+      )}
+
+      {user && !isAdmin() && user.status?.toUpperCase() === 'INACTIVE' && (
+        <div className="alert alert-danger border-0 text-white bg-danger bg-opacity-25 mb-4 d-flex align-items-center gap-2">
+          <FaTimesCircle className="text-danger fs-5" />
+          <span>Your account status is currently <strong>INACTIVE</strong>. You cannot enroll in courses. Please contact an administrator to reactivate your account.</span>
         </div>
       )}
 
@@ -236,11 +247,14 @@ const Courses = () => {
                     ) : (
                       <button
                         onClick={() => handleEnroll(course.id)}
-                        disabled={isFull || isCourseActionLoading}
-                        className={`btn btn-sm ${isFull ? 'btn-secondary' : 'btn-primary'} d-inline-flex align-items-center gap-1`}
+                        disabled={isFull || isCourseActionLoading || (user && user.status?.toUpperCase() === 'INACTIVE')}
+                        className={`btn btn-sm ${user && user.status?.toUpperCase() === 'INACTIVE' ? 'btn-danger' : isFull ? 'btn-secondary' : 'btn-primary'} d-inline-flex align-items-center gap-1`}
+                        title={user && user.status?.toUpperCase() === 'INACTIVE' ? 'Account is inactive. Cannot enroll in courses.' : ''}
                       >
                         {isCourseActionLoading ? (
                           <ButtonSpinner text="Enrolling..." size="sm" />
+                        ) : user && user.status?.toUpperCase() === 'INACTIVE' ? (
+                          'Account Inactive'
                         ) : isFull ? (
                           'Full'
                         ) : (

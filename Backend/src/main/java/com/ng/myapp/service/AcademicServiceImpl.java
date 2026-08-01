@@ -146,4 +146,23 @@ public class AcademicServiceImpl implements AcademicService {
 
         return attendanceRepo.save(attendance);
     }
+
+    @Override
+    public Attendance updateAttendance(Long id, Attendance details) {
+        Attendance existing = attendanceRepo.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Attendance record not found with id: " + id));
+        if (details.getStatus() != null) existing.setStatus(details.getStatus());
+        if (details.getDate() != null) existing.setDate(details.getDate());
+        if (details.getCourseCode() != null) existing.setCourseCode(details.getCourseCode());
+        if (details.getCourseTitle() != null) existing.setCourseTitle(details.getCourseTitle());
+        return attendanceRepo.save(existing);
+    }
+
+    @Override
+    public void deleteAttendance(Long id) {
+        if (!attendanceRepo.existsById(id)) {
+            throw new IllegalArgumentException("Attendance record not found with id: " + id);
+        }
+        attendanceRepo.deleteById(id);
+    }
 }
