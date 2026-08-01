@@ -11,6 +11,7 @@ import {
   FaExclamationTriangle,
   FaMedal
 } from 'react-icons/fa';
+import { SkeletonCard, SkeletonTable } from '../components/LoadingSpinner';
 
 const Academics = () => {
   const { user } = useAuth();
@@ -60,57 +61,73 @@ const Academics = () => {
       </div>
 
       {/* Overview Stat Cards */}
-      <div className="row g-4 mb-5">
-        <div className="col-md-3">
-          <div className="stat-card">
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span className="text-muted small">Cumulative GPA</span>
-              <FaChartLine className="text-indigo fs-5" style={{ color: '#818cf8' }} />
+      {loading ? (
+        <div className="row g-4 mb-5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="col-md-3">
+              <div className="stat-card">
+                <span className="skeleton-box mb-2" style={{ width: '60%', height: '14px' }}></span>
+                <span className="skeleton-box mb-2" style={{ width: '80%', height: '32px' }}></span>
+                <span className="skeleton-box" style={{ width: '50%', height: '12px' }}></span>
+              </div>
             </div>
-            <h2 className="fw-bold text-white mb-0">{currentGpa.toFixed(2)} <span className="fs-6 text-muted">/ 4.00</span></h2>
-            <small className="text-success mt-1 d-block"><FaCheckCircle className="me-1" /> Academic Record</small>
-          </div>
+          ))}
         </div>
+      ) : (
+        <div className="row g-4 mb-5">
+          <div className="col-md-3">
+            <div className="stat-card">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="text-muted small">Cumulative GPA</span>
+                <FaChartLine className="text-indigo fs-5" style={{ color: '#818cf8' }} />
+              </div>
+              <h2 className="fw-bold text-white mb-0">{currentGpa.toFixed(2)} <span className="fs-6 text-muted">/ 4.00</span></h2>
+              <small className="text-success mt-1 d-block"><FaCheckCircle className="me-1" /> Academic Record</small>
+            </div>
+          </div>
 
-        <div className="col-md-3">
-          <div className="stat-card">
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span className="text-muted small">Overall Attendance</span>
-              <FaCalendarCheck className="text-success fs-5" style={{ color: '#34d399' }} />
+          <div className="col-md-3">
+            <div className="stat-card">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="text-muted small">Overall Attendance</span>
+                <FaCalendarCheck className="text-success fs-5" style={{ color: '#34d399' }} />
+              </div>
+              <h2 className="fw-bold text-white mb-0">{attendancePercentage.toFixed(1)}%</h2>
+              <small className="text-muted mt-1 d-block">Min Required: 75.0%</small>
             </div>
-            <h2 className="fw-bold text-white mb-0">{attendancePercentage.toFixed(1)}%</h2>
-            <small className="text-muted mt-1 d-block">Min Required: 75.0%</small>
           </div>
-        </div>
 
-        <div className="col-md-3">
-          <div className="stat-card">
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span className="text-muted small">Enrolled Courses</span>
-              <FaBookReader className="text-info fs-5" style={{ color: '#38bdf8' }} />
+          <div className="col-md-3">
+            <div className="stat-card">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="text-muted small">Enrolled Courses</span>
+                <FaBookReader className="text-info fs-5" style={{ color: '#38bdf8' }} />
+              </div>
+              <h2 className="fw-bold text-white mb-0">{enrollments.length} Active</h2>
+              <small className="text-muted mt-1 d-block">Current Semester</small>
             </div>
-            <h2 className="fw-bold text-white mb-0">{enrollments.length} Active</h2>
-            <small className="text-muted mt-1 d-block">Current Semester</small>
           </div>
-        </div>
 
-        <div className="col-md-3">
-          <div className="stat-card">
-            <div className="d-flex justify-content-between align-items-center mb-2">
-              <span className="text-muted small">Completed Credits</span>
-              <FaAward className="text-warning fs-5" style={{ color: '#fbbf24' }} />
+          <div className="col-md-3">
+            <div className="stat-card">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="text-muted small">Completed Credits</span>
+                <FaAward className="text-warning fs-5" style={{ color: '#fbbf24' }} />
+              </div>
+              <h2 className="fw-bold text-white mb-0">{completedCredits} <span className="fs-6 text-muted">/ 120</span></h2>
+              <small className="text-muted mt-1 d-block">Degree Credits</small>
             </div>
-            <h2 className="fw-bold text-white mb-0">{completedCredits} <span className="fs-6 text-muted">/ 120</span></h2>
-            <small className="text-muted mt-1 d-block">Degree Credits</small>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Enrolled Courses Grade & Attendance Breakdown */}
       <div className="glass-card p-4 mb-5">
         <h4 className="fw-bold text-white mb-4"><FaBookReader className="me-2 text-indigo" style={{ color: '#818cf8' }} /> Enrolled Subjects & Grade Summary</h4>
 
-        {enrollments.length === 0 ? (
+        {loading ? (
+          <SkeletonTable rows={3} cols={4} />
+        ) : enrollments.length === 0 ? (
           <div className="text-center py-4 text-muted">
             <p className="mb-0">You have not enrolled in any courses yet. Please browse the Course Catalog to enroll.</p>
           </div>
@@ -152,7 +169,21 @@ const Academics = () => {
       <div className="glass-card p-4">
         <h4 className="fw-bold text-white mb-3"><FaCalendarCheck className="me-2 text-success" style={{ color: '#34d399' }} /> Recent Lecture Attendance Logs</h4>
 
-        {enrollments.length === 0 ? (
+        {loading ? (
+          <div className="row g-3">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div key={i} className="col-md-6">
+                <div className="p-3 rounded-3 d-flex align-items-center justify-content-between" style={{ background: 'rgba(255, 255, 255, 0.02)', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
+                  <div>
+                    <span className="skeleton-box mb-1" style={{ width: '150px', height: '18px' }}></span>
+                    <span className="skeleton-box" style={{ width: '100px', height: '14px' }}></span>
+                  </div>
+                  <span className="skeleton-box" style={{ width: '70px', height: '24px' }}></span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : enrollments.length === 0 ? (
           <div className="text-muted text-center py-4">
             <p className="mb-0">You are not enrolled in any courses yet. No attendance logs to show.</p>
           </div>

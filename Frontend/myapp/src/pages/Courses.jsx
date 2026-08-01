@@ -13,12 +13,14 @@ import {
   FaFilter,
   FaShieldAlt
 } from 'react-icons/fa';
+import { SkeletonCard, ButtonSpinner } from '../components/LoadingSpinner';
 
 const Courses = () => {
   const { user, isAdmin } = useAuth();
   const [courses, setCourses] = useState([]);
   const [enrollments, setEnrollments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState({});
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedDept, setSelectedDept] = useState('ALL');
   const [selectedCourseModal, setSelectedCourseModal] = useState(null);
@@ -57,22 +59,29 @@ const Courses = () => {
       setActionMessage({ type: 'danger', text: 'Admin accounts cannot enroll in courses. Admin role is restricted to system management.' });
       return;
     }
+
+    setActionLoading(prev => ({ ...prev, [courseId]: true }));
     try {
       await api.post(`/api/courses/${courseId}/enroll`);
       setActionMessage({ type: 'success', text: 'Successfully enrolled in course!' });
-      fetchData();
+      await fetchData();
     } catch (err) {
       setActionMessage({ type: 'danger', text: err.response?.data || 'Failed to enroll in course' });
+    } finally {
+      setActionLoading(prev => ({ ...prev, [courseId]: false }));
     }
   };
 
   const handleDrop = async (courseId) => {
+    setActionLoading(prev => ({ ...prev, [courseId]: true }));
     try {
       await api.post(`/api/courses/${courseId}/drop`);
       setActionMessage({ type: 'info', text: 'Course successfully dropped.' });
-      fetchData();
+      await fetchData();
     } catch (err) {
       setActionMessage({ type: 'danger', text: err.response?.data || 'Failed to drop course' });
+    } finally {
+      setActionLoading(prev => ({ ...prev, [courseId]: false }));
     }
   };
 
@@ -140,11 +149,7 @@ const Courses = () => {
 
       {/* Course Grid */}
       {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+        <SkeletonCard count={6} />
       ) : filteredCourses.length === 0 ? (
         <div className="glass-card p-5 text-center text-muted">
           <h5>No courses found matching your criteria</h5>
@@ -157,6 +162,7 @@ const Courses = () => {
             const capacity = course.capacity || 60;
             const currentCount = course.enrolledCount || 0;
             const isFull = currentCount >= capacity;
+            const isCourseActionLoading = !!actionLoading[course.id];
 
             return (
               <div key={course.id} className="col-md-6 col-lg-4">
@@ -204,6 +210,7 @@ const Courses = () => {
                     <button
                       onClick={() => setSelectedCourseModal(course)}
                       className="btn btn-sm btn-outline-light flex-grow-1"
+                      disabled={isCourseActionLoading}
                     >
                       Syllabus Info
                     </button>
@@ -215,17 +222,32 @@ const Courses = () => {
                     ) : enrolled ? (
                       <button
                         onClick={() => handleDrop(course.id)}
+                        disabled={isCourseActionLoading}
                         className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
                       >
-                        <FaTimesCircle /> Drop
+                        {isCourseActionLoading ? (
+                          <ButtonSpinner text="Dropping..." size="sm" />
+                        ) : (
+                          <>
+                            <FaTimesCircle /> Drop
+                          </>
+                        )}
                       </button>
                     ) : (
                       <button
                         onClick={() => handleEnroll(course.id)}
-                        disabled={isFull}
+                        disabled={isFull || isCourseActionLoading}
                         className={`btn btn-sm ${isFull ? 'btn-secondary' : 'btn-primary'} d-inline-flex align-items-center gap-1`}
                       >
-                        <FaPlusCircle /> {isFull ? 'Full' : 'Enroll'}
+                        {isCourseActionLoading ? (
+                          <ButtonSpinner text="Enrolling..." size="sm" />
+                        ) : isFull ? (
+                          'Full'
+                        ) : (
+                          <>
+                            <FaPlusCircle /> Enroll
+                          </>
+                        )}
                       </button>
                     )}
                   </div>

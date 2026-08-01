@@ -5,6 +5,7 @@ import {
   FaEdit, FaSave, FaEye, FaEyeSlash, FaUserShield, FaUserLock,
   FaClock, FaAward, FaFingerprint, FaTerminal
 } from 'react-icons/fa';
+import { FullPageSpinner, ButtonSpinner, LoadingOverlay } from '../components/LoadingSpinner';
 
 const Profile = () => {
   const { user, updateProfile } = useAuth();
@@ -70,13 +71,7 @@ const Profile = () => {
   };
 
   if (!user) {
-    return (
-      <div className="container py-5 text-center">
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <FullPageSpinner message="Loading user profile security context..." />;
   }
 
   return (
@@ -160,7 +155,8 @@ const Profile = () => {
 
         {/* Right Column: Profile Info / Edit Form */}
         <div className="col-lg-8">
-          <div className="glass-card p-4 p-sm-5">
+          <div className="glass-card p-4 p-sm-5 loading-overlay-container">
+            {submitting && <LoadingOverlay message="Saving profile updates..." />}
             {success && (
               <div className="alert alert-success border-0 text-white rounded-3 bg-success bg-opacity-10 mb-4" role="alert">
                 {success}
@@ -188,6 +184,7 @@ const Profile = () => {
                       className="form-control"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
+                      disabled={submitting}
                       required
                     />
                   </div>
@@ -217,6 +214,7 @@ const Profile = () => {
                       className="form-control"
                       value={profileImage}
                       onChange={(e) => setProfileImage(e.target.value)}
+                      disabled={submitting}
                       placeholder="https://images.unsplash.com/..."
                     />
                   </div>
@@ -229,6 +227,7 @@ const Profile = () => {
                       className="form-select"
                       value={status}
                       onChange={(e) => setStatus(e.target.value)}
+                      disabled={submitting}
                     >
                       <option value="ACTIVE">ACTIVE</option>
                       <option value="INACTIVE">INACTIVE</option>
@@ -247,11 +246,13 @@ const Profile = () => {
                       placeholder="Leave blank to keep current password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
+                      disabled={submitting}
                     />
                     <button
                       type="button"
                       className="btn border-0 text-muted position-absolute end-0 top-50 translate-middle-y px-3 py-1"
                       onClick={() => setShowPassword(!showPassword)}
+                      disabled={submitting}
                       style={{ background: 'transparent' }}
                     >
                       {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -266,7 +267,7 @@ const Profile = () => {
                     disabled={submitting}
                   >
                     {submitting ? (
-                      <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                      <ButtonSpinner text="Saving Changes..." />
                     ) : (
                       <>
                         <FaSave /> Save Changes

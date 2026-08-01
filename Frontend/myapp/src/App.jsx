@@ -11,19 +11,14 @@ import Register from './pages/Register';
 import Profile from './pages/Profile';
 import AdminDashboard from './pages/AdminDashboard';
 import Navbar from './components/Navbar';
+import { FullPageSpinner } from './components/LoadingSpinner';
 
 // Route helper to block authenticated users from accessing Login/Register
 const PublicRoute = ({ children }) => {
   const { user, loading, isAdmin } = useAuth();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <FullPageSpinner message="Checking authentication session..." />;
   }
 
   if (user) {
@@ -37,7 +32,7 @@ const PublicRoute = ({ children }) => {
 const AdminRestrictedRoute = ({ children }) => {
   const { user, loading, isAdmin } = useAuth();
 
-  if (loading) return null;
+  if (loading) return <FullPageSpinner message="Loading catalog..." />;
   if (user && isAdmin()) {
     return <Navigate to="/admin" replace />;
   }
@@ -49,13 +44,7 @@ const AuthenticatedRoute = ({ children }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <FullPageSpinner message="Verifying profile security..." />;
   }
 
   if (!user) {
@@ -70,13 +59,7 @@ const StudentRoute = ({ children }) => {
   const { user, loading, isAdmin } = useAuth();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <FullPageSpinner message="Loading student portal..." />;
   }
 
   if (!user) {
@@ -95,13 +78,7 @@ const AdminRoute = ({ children }) => {
   const { user, loading, isAdmin } = useAuth();
 
   if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
-        <div className="spinner-border text-primary" role="status">
-          <span className="visually-hidden">Loading...</span>
-        </div>
-      </div>
-    );
+    return <FullPageSpinner message="Loading Admin Control Panel..." />;
   }
 
   if (!user) {

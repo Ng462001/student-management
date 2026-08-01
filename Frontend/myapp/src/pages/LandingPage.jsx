@@ -14,6 +14,7 @@ import {
   FaLaptopCode,
   FaUniversity
 } from 'react-icons/fa';
+import { SkeletonCard } from '../components/LoadingSpinner';
 
 const LandingPage = () => {
   const { user } = useAuth();
@@ -158,26 +159,30 @@ const LandingPage = () => {
           </Link>
         </div>
 
-        <div className="row g-4">
-          {courses.map((course) => (
-            <div key={course.id} className="col-md-4">
-              <div className="glass-card h-100 p-4 d-flex flex-column justify-content-between">
-                <div>
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <span className="badge bg-dark border border-secondary text-info px-2 py-1">{course.courseCode}</span>
-                    <span className="text-muted small"><FaUniversity className="me-1" /> {course.department}</span>
+        {loading ? (
+          <SkeletonCard count={3} />
+        ) : (
+          <div className="row g-4">
+            {courses.map((course) => (
+              <div key={course.id} className="col-md-4">
+                <div className="glass-card h-100 p-4 d-flex flex-column justify-content-between">
+                  <div>
+                    <div className="d-flex justify-content-between align-items-center mb-2">
+                      <span className="badge bg-dark border border-secondary text-info px-2 py-1">{course.courseCode}</span>
+                      <span className="text-muted small"><FaUniversity className="me-1" /> {course.department}</span>
+                    </div>
+                    <h5 className="fw-bold text-white mb-2">{course.title}</h5>
+                    <p className="text-muted small mb-3">{course.description}</p>
                   </div>
-                  <h5 className="fw-bold text-white mb-2">{course.title}</h5>
-                  <p className="text-muted small mb-3">{course.description}</p>
-                </div>
-                <div className="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
-                  <small className="text-muted">Instructor: <strong className="text-white">{course.instructorName}</strong></small>
-                  <span className="badge bg-indigo-subtle text-indigo" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8' }}>{course.credits} Credits</span>
+                  <div className="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <small className="text-muted">Instructor: <strong className="text-white">{course.instructorName}</strong></small>
+                    <span className="badge bg-indigo-subtle text-indigo" style={{ background: 'rgba(99, 102, 241, 0.15)', color: '#818cf8' }}>{course.credits} Credits</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Latest Notice Announcements */}

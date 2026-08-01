@@ -10,6 +10,7 @@ import {
   FaFilter,
   FaArrowRight
 } from 'react-icons/fa';
+import { SkeletonCard } from '../components/LoadingSpinner';
 
 const Notices = () => {
   const [notices, setNotices] = useState([]);
@@ -84,11 +85,7 @@ const Notices = () => {
       </div>
 
       {loading ? (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+        <SkeletonCard count={6} />
       ) : filteredNotices.length === 0 ? (
         <div className="glass-card p-5 text-center text-muted">
           <h5>No notices found in bulletin</h5>

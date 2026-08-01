@@ -13,6 +13,7 @@ import {
   FaPrint,
   FaGraduationCap
 } from 'react-icons/fa';
+import { SkeletonTable, ButtonSpinner } from '../components/LoadingSpinner';
 
 const Fees = () => {
   const { user } = useAuth();
@@ -144,11 +145,7 @@ const Fees = () => {
         <h4 className="fw-bold text-white mb-4"><FaHistory className="me-2 text-indigo" style={{ color: '#818cf8' }} /> Statement Invoices</h4>
 
         {loading ? (
-          <div className="text-center py-5">
-            <div className="spinner-border text-primary" role="status">
-              <span className="visually-hidden">Loading...</span>
-            </div>
-          </div>
+          <SkeletonTable rows={4} cols={6} />
         ) : invoices.length === 0 ? (
           <div className="text-center py-5 text-muted">
             <p>No fee invoices found for your student ID.</p>
@@ -344,10 +341,7 @@ const Fees = () => {
                   disabled={paymentProcessing}
                 >
                   {paymentProcessing ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                      Encrypting & Processing...
-                    </>
+                    <ButtonSpinner text="Encrypting & Processing..." />
                   ) : (
                     `Authorize Pay $${selectedInvoice.amount?.toFixed(2)}`
                   )}

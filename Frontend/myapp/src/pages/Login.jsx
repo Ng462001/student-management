@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FaEnvelope, FaLock, FaSignInAlt, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { ButtonSpinner, LoadingOverlay } from '../components/LoadingSpinner';
 
 const Login = () => {
   const { login } = useAuth();
@@ -47,7 +48,8 @@ const Login = () => {
   return (
     <div className="container py-5 d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
       <div className="col-12 col-md-8 col-lg-5 animate-fade-in">
-        <div className="glass-card p-4 p-sm-5">
+        <div className="glass-card p-4 p-sm-5 loading-overlay-container">
+          {submitting && <LoadingOverlay message="Authenticating credentials..." />}
           <div className="text-center mb-4">
             <h2 className="fw-bold mb-2">Welcome Back</h2>
             <p className="text-muted">Sign in to manage your account</p>
@@ -70,6 +72,7 @@ const Login = () => {
                 placeholder="name@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={submitting}
                 required
               />
             </div>
@@ -87,12 +90,14 @@ const Login = () => {
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={submitting}
                   required
                 />
                 <button
                   type="button"
                   className="btn border-0 text-muted position-absolute end-0 top-50 translate-middle-y px-3 py-1"
                   onClick={() => setShowPassword(!showPassword)}
+                  disabled={submitting}
                   style={{ background: 'transparent' }}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -106,7 +111,7 @@ const Login = () => {
               disabled={submitting}
             >
               {submitting ? (
-                <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                <ButtonSpinner text="Verifying Credentials..." />
               ) : (
                 <>
                   <FaSignInAlt /> Log In

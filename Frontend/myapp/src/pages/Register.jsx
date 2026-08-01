@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { FaUser, FaEnvelope, FaLock, FaImage, FaUserPlus, FaEye, FaEyeSlash } from 'react-icons/fa';
+import { ButtonSpinner, LoadingOverlay } from '../components/LoadingSpinner';
 
 const Register = () => {
   const { register } = useAuth();
@@ -58,7 +59,8 @@ const Register = () => {
   return (
     <div className="container py-5 d-flex justify-content-center align-items-center" style={{ minHeight: '80vh' }}>
       <div className="col-12 col-md-10 col-lg-6 animate-fade-in">
-        <div className="glass-card p-4 p-sm-5">
+        <div className="glass-card p-4 p-sm-5 loading-overlay-container">
+          {submitting && <LoadingOverlay message="Creating account & initializing profile..." />}
           <div className="text-center mb-4">
             <h2 className="fw-bold mb-2">Create Account</h2>
             <p className="text-muted">Register to access your dashboard</p>
@@ -88,6 +90,7 @@ const Register = () => {
                   placeholder="John Doe"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  disabled={submitting}
                   required
                 />
               </div>
@@ -102,6 +105,7 @@ const Register = () => {
                   placeholder="john@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={submitting}
                   required
                 />
               </div>
@@ -119,12 +123,14 @@ const Register = () => {
                     placeholder="Min 6 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    disabled={submitting}
                     required
                   />
                   <button
                     type="button"
                     className="btn border-0 text-muted position-absolute end-0 top-50 translate-middle-y px-3 py-1"
                     onClick={() => setShowPassword(!showPassword)}
+                    disabled={submitting}
                     style={{ background: 'transparent' }}
                   >
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
@@ -142,6 +148,7 @@ const Register = () => {
                   placeholder="https://example.com/pic.jpg"
                   value={profileImage}
                   onChange={(e) => setProfileImage(e.target.value)}
+                  disabled={submitting}
                 />
               </div>
             </div>
@@ -152,7 +159,7 @@ const Register = () => {
                 disabled={submitting}
               >
                 {submitting ? (
-                  <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                  <ButtonSpinner text="Creating Student Profile..." />
                 ) : (
                   <>
                     <FaUserPlus /> Register Account

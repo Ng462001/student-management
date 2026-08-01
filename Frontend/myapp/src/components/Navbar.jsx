@@ -15,14 +15,22 @@ import {
   FaHome
 } from 'react-icons/fa';
 
+import { ButtonSpinner } from './LoadingSpinner';
+
 const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
+  const [loggingOut, setLoggingOut] = useState(false);
+
   const handleLogout = () => {
-    logout();
-    navigate('/login');
+    setLoggingOut(true);
+    setTimeout(() => {
+      logout();
+      setLoggingOut(false);
+      navigate('/login');
+    }, 400);
   };
 
   const getInitials = (name) => {
@@ -154,11 +162,18 @@ const Navbar = () => {
                 <li className="nav-item ms-1">
                   <button
                     onClick={handleLogout}
+                    disabled={loggingOut}
                     className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1 border-0"
                     style={{ background: 'rgba(239, 68, 68, 0.1)', color: '#f87171' }}
                     title="Log Out"
                   >
-                    <FaSignOutAlt /> Log Out
+                    {loggingOut ? (
+                      <ButtonSpinner text="Logging out..." size="sm" />
+                    ) : (
+                      <>
+                        <FaSignOutAlt /> Log Out
+                      </>
+                    )}
                   </button>
                 </li>
               </>
