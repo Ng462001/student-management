@@ -1,16 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  FaGraduationCap, 
-  FaUser, 
-  FaSignOutAlt, 
-  FaShieldAlt, 
-  FaSignInAlt, 
-  FaUserPlus, 
-  FaBookOpen, 
-  FaBullhorn, 
-  FaFileInvoiceDollar, 
+import {
+  FaGraduationCap,
+  FaUser,
+  FaSignOutAlt,
+  FaShieldAlt,
+  FaSignInAlt,
+  FaUserPlus,
+  FaBookOpen,
+  FaBullhorn,
+  FaFileInvoiceDollar,
   FaAward,
   FaHome
 } from 'react-icons/fa';
